@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment
+env/
+venv/
+
+# Environment variables
+.env
+
+# OS files
+.DS_Store
+
+# Logs
+*.log
+
+# Model & large files (kesinlikle GitHub'a koyma)
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+
+# Output files
+*.csv
+*.json
+
+# HuggingFace cache
+.cache/
