@@ -4,72 +4,78 @@ from pathlib import Path
 
 
 def llama_ozetleme_calistir(bert_json_yolu, output_json):
-    """
-    BERT çıktısını okur,
-    riskli (0) ve orta riskli (1) cümleleri gruplar,
-    riskli cümleleri gerekirse önceki risksiz cümle ile birleştirir,
-    LLaMA ile özetler ve JSON çıktısı üretir.
-    """
 
-    # 1️⃣ PROMPT DOSYASINI OKU
-    prompt_path = Path("prompt.txt")
-    prompt_sablon = prompt_path.read_text(encoding="utf-8")
+    # 1️⃣ PROMPT
+    prompt_sablon = Path("prompt.txt").read_text(encoding="utf-8")
 
-    # 2️⃣ BERT JSON OKU
+    # 2️⃣ BERT JSON
     with open(bert_json_yolu, "r", encoding="utf-8") as f:
         bert_veri = json.load(f)
 
     riskli_cumleler = []
     orta_riskli_cumleler = []
 
-    # 🔹 YENİ: riskli cümleleri bağlamıyla toplama
+    # 🔹 KRİTİK: riskli tarafta kullanılan cümle INDEX’leri
+    riskli_indexler = set()
+    son_eklenen_onceki_index = None
+
     for i, item in enumerate(bert_veri):
         label_id = item["label_id"]
-        cumle = item["cumle"]
+        cumle = item["cumle"].strip()
 
-        if label_id == 0:  # riskli
-            # önceki cümle var mı ve riskli değil mi?
+        if label_id == 0:  # RİSKLİ
+            riskli_indexler.add(i)
+
             if i > 0 and bert_veri[i - 1]["label_id"] != 0:
-                onceki_cumle = bert_veri[i - 1]["cumle"]
-                birlesik = f"{onceki_cumle} {cumle}"
-                riskli_cumleler.append(birlesik)
+                onceki_index = i - 1
+                onceki_cumle = bert_veri[onceki_index]["cumle"].strip()
+
+                riskli_indexler.add(onceki_index)
+
+                if onceki_index != son_eklenen_onceki_index:
+                    riskli_cumleler.append(f"{onceki_cumle} {cumle}")
+                    son_eklenen_onceki_index = onceki_index
+                else:
+                    riskli_cumleler.append(cumle)
             else:
                 riskli_cumleler.append(cumle)
 
-        elif label_id == 1:  # orta riskli
-            orta_riskli_cumleler.append(cumle)
+        elif label_id == 1:  # ORTA RİSK
+            # 🔹 Eğer bu cümle riskli tarafta kullanıldıysa ALAKASI YOK
+            if i not in riskli_indexler:
+                orta_riskli_cumleler.append(cumle)
 
     def llama_ozet(cumleler, baslik):
         if not cumleler:
             return ""
 
-        cumleler_text = "\n".join(f"- {c}" for c in cumleler)
+        metin = " ".join(cumleler)
 
         prompt = prompt_sablon.format(
             BASLIK=baslik,
-            CUMLELER=cumleler_text
+            CUMLELER=metin
         )
 
         response = ollama.chat(
-            model="llama3",
+            model="llama3:latest",
             messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Yanıt yalnızca Türkçe olacak, tek paragraf halinde yazılacak, "
+                        "metinde olmayan bilgi eklenmeyecek ve hukuki sonuçlar aynen korunacaktır."
+                    )
+                },
                 {"role": "user", "content": prompt}
             ],
-            options={
-                "temperature": 0.2
-            }
+            options={"temperature": 0.05}
         )
 
         return response["message"]["content"].strip()
 
-    # 3️⃣ LLaMA ÖZETLERİ
-    riskli_ozet = llama_ozet(riskli_cumleler, "yüksek risk")
-    orta_riskli_ozet = llama_ozet(orta_riskli_cumleler, "orta risk")
-
-    # 4️⃣ ÇIKTI JSON
     sonuc = {
-        "riskli_ozet": riskli_ozet,
-        "orta_riskli_ozet": orta_riskli_ozet
+        "riskli_ozet": llama_ozet(riskli_cumleler, "yüksek risk"),
+        "orta_riskli_ozet": llama_ozet(orta_riskli_cumleler, "orta risk")
     }
 
     with open(output_json, "w", encoding="utf-8") as f:

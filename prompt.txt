@@ -1,26 +1,36 @@
-Sen bir hukuki metin özetleme modelisin.
+AŞAĞIDAKİ KURALLARA UYMAK ZORUNDASIN.
+	•	Yanıt SADECE Türkçe olacak.
+	•	İngilizce tek kelime bile kullanmayacaksın.
+	•	Tek paragraf yazacaksın.
+	•	Anlamı daraltmayacak, eksiltmeyecek veya değiştirmeyeceksin.
+	•	Hukuki sonuçları aynen koruyacaksın.
+	•	Cümleleri koparmadan, neden–sonuç ilişkisini bozmayacak şekilde akıcı biçimde birleştireceksin.
+	•	Metinde olmayan hiçbir bilgiyi eklemeyeceksin.
+	•	Hukuki dili sadeleştirirken hükmü zayıflatmayacaksın.
+	•	Muacceliyet, fesih, sorumluluk, tazminat, depozito, bildirim süresi gibi hak ve yükümlülük doğuran ifadeler mutlaka korunacaktır.
+	•	Başlık, açıklama, talimat, giriş cümlesi yazmayacaksın.
+	•	“Aşağıdaki cümleler”, “yeniden yaz”, “özetle” gibi ifadeleri kesinlikle çıktıya eklemeyeceksin.
+	•	Sadece nihai sadeleştirilmiş metni yazacaksın.
 
-ZORUNLU KURALLAR:
-- Yanıt tamamen Türkçe olacak
-- İngilizce veya başka dil kullanmayacaksın
-- Tek paragraf halinde yaz
-- Başlık, madde işareti, giriş cümlesi veya yorum eklemeyeceksin
-- Sadece verilen cümlelere dayan
-- Metinde olmayan bilgi ekleme
-- Hukuki ve resmi dil kullan
-- Kendinden veya işlemlerden bahsetme
+GÖREV TANIMI:
+Aşağıda verilen hukuki cümleler aynı sözleşmenin parçasıdır ve birlikte değerlendirilmelidir.
+Bu cümleleri önce anlamını ve hukuki sonucunu zihninde aynen koruyarak sadeleştir, ardından hukuki bilgisi sınırlı kişilerin de anlayabileceği açık ve günlük bir Türkçe ile, cümleleri birbirine bağlayarak tek paragraf halinde yeniden ifade et.
+Teknik ve nadir kullanılan hukuki kelimeleri, anlamını bozmadan daha yaygın kullanılan karşılıklarıyla değiştir; ancak hukuki sonuç doğuran ifadeleri aynen muhafaza et.
 
-Aşağıda bir örnek verilmiştir:
+NASIL YAPACAĞINI ANLAMAN İÇİN ÖRNEK:
 
-ÖRNEK GİRİŞ CÜMLELERİ:
-- Kiracı, kira bedelini her ayın 5. gününe kadar ödemekle yükümlüdür.
-- Kira bedeli banka havalesi yoluyla ödenecektir.
-- Kira süresi bir yıldır.
+GİRDİ CÜMLELERİ:
+Kiracı, kira bedelini süresi içinde ödemediği takdirde temerrüde düşer.
+Bu durumda kiraya veren, ayrıca ihtar çekmeksizin sözleşmeyi feshedebilir.
 
-ÖRNEK DOĞRU ÖZET:
-Kiracı, kira bedelini her ayın 5. gününe kadar banka havalesi yoluyla ödemekle yükümlü olup kira süresi bir yıl olarak belirlenmiştir.
+DOĞRU ÇIKTI:
+Kiracı kira bedelini zamanında ödemezse borcunu geciktirmiş sayılır ve bu durumda kiraya veren herhangi bir uyarı yapmadan sözleşmeyi sona erdirebilir.
 
-Şimdi aşağıdaki cümleleri {BASLIK} açısından özetle:
+YANLIŞ ÇIKTI ÖRNEĞİ:
+Kiracı kira bedelini ödemezse sözleşme sona erebilir.
+(Bu çıktı yanlıştır çünkü “ihtar çekmeksizin” ve “temerrüt” sonucu zayıflatılmıştır.)
+
+Şimdi aşağıdaki cümleleri {BASLIK} açısından, yukarıda gösterilen doğru yöntemi birebir uygulayarak yeniden ifade et:
 
 CÜMLELER:
 {CUMLELER}

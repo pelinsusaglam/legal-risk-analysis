@@ -8,7 +8,7 @@ from llama_summarizer import llama_ozetleme_calistir  # ✅ TEK GİRİŞ NOKTASI
 
 def main():
     # --- AYARLAR ---
-    input_pdf = "/Users/pelinsusaglam/Desktop/tasarim_proje/sozlesme.pdf"
+    input_pdf = "/Users/pelinsusaglam/Desktop/tasarim_proje/bosanma.pdf"
     output_csv = "islenmis_veriler.csv"
     bert_json = "bert_risk_sonuclari.json"
     llama_json = "llama_ozet_sonuc.json"

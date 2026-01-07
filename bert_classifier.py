@@ -4,7 +4,7 @@ from transformers import AutoTokenizer, AutoModelForSequenceClassification
 from torch.nn.functional import softmax
 
 # 🔹 PUBLIC MODEL
-MODEL_NAME = "dbmdz/bert-base-turkish-uncased"
+MODEL_NAME = "bert_models/final-model"
 
 LABEL_MAP = {
     0: "riskli",
