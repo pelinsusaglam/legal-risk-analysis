@@ -1,88 +1,89 @@
-import fitz  # PyMuPDF
-import spacy
+import logging
 import os
 import re
+from typing import List
 
-# --- MODEL YÜKLEME ---
-print("⏳ SpaCy Türkçe Modeli (Large) yükleniyor...")
-model_adi = "tr_core_news_lg"
+logger = logging.getLogger(__name__)
 
-try:
-    nlp = spacy.load(model_adi)
-    print(f"✅ Model hazır: {model_adi}")
-except OSError:
-    print(f"❌ HATA: '{model_adi}' modeli bulunamadı.")
-    exit()
+DEFAULT_SPACY_MODEL = "tr_core_news_lg"
+_nlp_cache = {}
 
-def cop_cumleleri_temizle(cumle_listesi):
-    """
-    Spacy çıktısındaki gürültüleri (sayfa no, başlık artığı, boşluk) temizler.
-    """
-    temiz_liste = []
-    
+
+def _load_spacy_model(model_adi: str = DEFAULT_SPACY_MODEL):
+    """Load the SpaCy Turkish model lazily, falling back to a blank sentencizer if unavailable."""
+    if model_adi in _nlp_cache:
+        return _nlp_cache[model_adi]
+
+    import spacy
+
+    try:
+        nlp = spacy.load(model_adi)
+        logger.info("SpaCy model loaded: %s", model_adi)
+    except OSError:
+        logger.warning(
+            "SpaCy model '%s' not found. Falling back to spacy.blank('tr') with sentencizer.",
+            model_adi,
+        )
+        nlp = spacy.blank("tr")
+        nlp.add_pipe("sentencizer")
+
+    nlp.max_length = 3_000_000
+    _nlp_cache[model_adi] = nlp
+    return nlp
+
+
+def cop_cumleleri_temizle(cumle_listesi: List[str]) -> List[str]:
+    """Filter out noise (page numbers, punctuation-only lines, short fragments) from sentences."""
+    temiz_liste: List[str] = []
+
     for cumle in cumle_listesi:
-        # 1. Satır başı/sonu boşluklarını temizle
         c = cumle.strip()
-        
-        # 2. BOŞ VEYA ÇOK KISA SATIRLARI AT
-        # Örn: ".", "A", "1." gibi 4 karakterden kısa şeyler genellikle çöp veridir.
+
+        # Skip empty or very short fragments (e.g. ".", "A", "1.")
         if len(c) < 4:
             continue
-            
-        # 3. SADECE SAYI OLANLARI AT (Sayfa numaraları)
-        # Örn: "12", "4", "1995"
+
+        # Skip pure numbers (e.g. page numbers)
         if c.isdigit():
             continue
-            
-        # 4. SADECE NOKTALAMA VE SAYI İÇERENLERİ AT
-        # Örn: "1.2.", "---", "..."
-        # Harf içermeyen satırları temizle
-        if not re.search('[a-zA-ZğüşıöçĞÜŞİÖÇ]', c):
+
+        # Skip lines without any alphabetic characters
+        if not re.search(r"[a-zA-ZğüşıöçĞÜŞİÖÇâîûÂÎÛ]", c):
             continue
 
-        # 5. GEÇERSİZ BAŞLANGIÇLARI TEMİZLE (İsteğe bağlı)
-        # Bazen PDF'ten "......" veya "__________" gibi çizgiler gelir.
-        # Eğer satırın yarısı noktaysa at.
+        # Skip dotted/dashed separator artifacts (e.g. "......")
         if c.count(".") > len(c) / 2:
             continue
 
         temiz_liste.append(c)
-        
+
     return temiz_liste
 
-def metni_cumlelere_ayir(pdf_yolu):
-    """
-    PDF dosyasını okur, temizler ve filtrelerden geçirip cümle listesi döndürür.
-    """
+
+def metni_cumlelere_ayir(
+    pdf_yolu: str,
+    model_adi: str = DEFAULT_SPACY_MODEL,
+) -> List[str]:
+    """Read a PDF file, clean extracted text, and return a list of filtered Turkish sentences."""
     if not os.path.exists(pdf_yolu):
-        print(f"⚠️ Dosya bulunamadı: {pdf_yolu}")
+        logger.error("PDF file not found: %s", pdf_yolu)
         return []
 
-    # 1. PDF Okuma
+    import fitz  # PyMuPDF
+
     try:
-        doc = fitz.open(pdf_yolu)
-    except Exception as e:
-        print(f"⚠️ PDF okuma hatası: {e}")
+        with fitz.open(pdf_yolu) as doc:
+            full_text = " ".join(page.get_text("text") for page in doc)
+    except Exception as exc:
+        logger.error("Failed to read PDF '%s': %s", pdf_yolu, exc)
         return []
 
-    full_text = ""
-    for page in doc:
-        # Header ve Footer'ları (Sayfa altı/üstü) hariç tutmak için 
-        # basit bir kırpma (crop) mantığı eklenebilir ama şimdilik metni alıyoruz.
-        full_text += page.get_text("text") + " "
-
-    # 2. Ham Metin Temizliği
-    # Fazla boşlukları ve satır atlamalarını tek boşluğa indir
     clean_text = " ".join(full_text.split())
+    if not clean_text:
+        return []
 
-    # 3. SpaCy ile Analiz
-    nlp.max_length = 3000000 
+    nlp = _load_spacy_model(model_adi)
     doc_spacy = nlp(clean_text)
-
-    # 4. Cümleleri Çıkar
     ham_cumleler = [sent.text.strip() for sent in doc_spacy.sents]
-    
-    # 5. FİLTRELEME İŞLEMİ (Yeni Eklenen Kısım)
-    final_cumleler = cop_cumleleri_temizle(ham_cumleler)
 
-    return final_cumleler
+    return cop_cumleleri_temizle(ham_cumleler)

@@ -2,10 +2,12 @@
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
 
 # Virtual environment
 env/
 venv/
+.venv/
 
 # Environment variables
 .env
@@ -16,14 +18,17 @@ venv/
 # Logs
 *.log
 
-# Model & large files (kesinlikle GitHub'a koyma)
+# Model & large files
+bert_models/
 *.bin
 *.pt
 *.pth
 *.ckpt
 *.gguf
+*.safetensors
 
 # Output files
+outputs/
 *.csv
 *.json
 
